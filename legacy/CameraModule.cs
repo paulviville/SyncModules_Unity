@@ -20,6 +20,7 @@ public class CameraData
 
 /// <summary>
 /// Perspective camera with a transform.
+/// Legacy, kept for compatibility.
 /// </summary>
 public class CameraModule : TransformModule
 {

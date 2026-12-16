@@ -17,6 +17,7 @@ public class LineData
 
 /// <summary>
 /// Segment from origin to end.
+/// Legacy, kept for compatibility.
 /// </summary>
 public class LineModule : ModuleCore
 {
