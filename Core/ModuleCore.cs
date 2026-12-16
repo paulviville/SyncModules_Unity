@@ -118,21 +118,30 @@ public class ModuleCore
 		_outputFn?.Invoke( payload );
 	}
 
+	/// placeholders
+	/// <param name="payload">received payload</param>
+	/// <returns>payload with <c>command</c> and <c>data</c></returns>
 	public virtual IPayload Decode ( IPayload payload )
 	{
+		/// data -> commandDataDecoder( command, data )
 		return payload;
 	}
 
+	/// <param name="command">command</param>
+	/// <param name="data">command data</param>
+	/// <returns>payload to send</returns>
 	public virtual object Encode ( string command, object data )
 	{
+		/// data -> commandDataEncoder( command, data )
 		return new
 		{
 			moduleUUID = _UUID,
-			timestamp  = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ),
+			timestamp  = Clock.Now( ),
 			command,
 			data
 		};
 	}
+	///
 
 	public Action SetOnCommand ( string command, Action<IPayload> callback )
 	{

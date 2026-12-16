@@ -97,7 +97,7 @@ public class PingModule : ModuleCore
 
 	public void Ping ( bool sync = false )
 	{
-		var pingData = new PingData( DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ), _localUUID );
+		var pingData = new PingData( Clock.Now( ), _localUUID );
 
 		OnChange( Commands.ping, pingData );
 
@@ -110,7 +110,7 @@ public class PingModule : ModuleCore
 		var pongData = new PongData(
 			pingData?.pingTime,
 			pingData?.pinger,
-			DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ),
+			Clock.Now( ),
 			_localUUID
 		);
 
@@ -125,7 +125,7 @@ public class PingModule : ModuleCore
 		if ( pinger != _localUUID || ponger == null || !pingTime.HasValue )
 			return;
 
-		double roundTrip = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ) - pingTime.Value;
+		double roundTrip = Clock.Now( ) - pingTime.Value;
 		_pongs[ ponger ] = roundTrip;
 
 		OnChange( Changes.pongReceived, new { ponger, roundTrip } );

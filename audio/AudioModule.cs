@@ -186,7 +186,7 @@ public class AudioModule : ObjectModule
 	public void SetPlayback ( PlaybackData playback, bool sync = false )
 	{
 		double? startTime = playback.playing
-			? ( playback.startTime ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ) )
+			? ( playback.startTime ?? Clock.Now( ) )
 			: (double?)null;
 
 		_playback = new PlaybackData( playback.playing, playback.offset, startTime );
@@ -206,7 +206,7 @@ public class AudioModule : ObjectModule
 				return;
 
 			double offset = Ended || CurrentTime >= Duration ? 0 : CurrentTime;
-			SetPlayback( new PlaybackData( true, offset, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ) ), sync );
+			SetPlayback( new PlaybackData( true, offset, Clock.Now( ) ), sync );
 		}
 		else
 		{
@@ -245,7 +245,7 @@ public class AudioModule : ObjectModule
 
 	private void Rebase ( )
 	{
-		SetPlayback( new PlaybackData( true, CurrentTime, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ) ), true );
+		SetPlayback( new PlaybackData( true, CurrentTime, Clock.Now( ) ), true );
 	}
 
 	private double Elapsed ( )
@@ -253,8 +253,8 @@ public class AudioModule : ObjectModule
 		if ( !_playback.playing )
 			return _playback.offset;
 
-		double startTime = _playback.startTime ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( );
-		double dt = Math.Max( 0, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds( ) - startTime );
+		double startTime = _playback.startTime ?? Clock.Now( );
+		double dt = Math.Max( 0, Clock.Now( ) - startTime );
 		return _playback.offset + dt / 1000.0;
 	}
 }
