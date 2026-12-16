@@ -50,12 +50,12 @@ public class FileModule : ModuleCore
 		return new FileData( name, type, data );
 	}
 
-	private static Dictionary<string, object?>? SerializeFile ( FileData? file )
+	/// <returns>the set fields, <c>{}</c> when no file is set ( as JS )</returns>
+	private static Dictionary<string, object?> SerializeFile ( FileData? file )
 	{
-		if ( file == null )
-			return null;
-
 		var dict = new Dictionary<string, object?>( );
+		if ( file == null )
+			return dict;
 		if ( file.name != null ) dict[ "name" ] = file.name;
 		if ( file.type != null ) dict[ "type" ] = file.type;
 		if ( file.data != null ) dict[ "data" ] = file.data;
@@ -84,8 +84,8 @@ public class FileModule : ModuleCore
 	public override Dictionary<string, object?> GetState ( )
 	{
 		var state = base.GetState( );
-		if ( _file != null )
-			state[ "file" ] = SerializeFile( _file );
+		/// always present: {} until a file is set
+		state[ "file" ] = SerializeFile( _file );
 		return state;
 	}
 
