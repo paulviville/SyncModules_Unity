@@ -7,13 +7,14 @@ using System.Linq;
 
 /// <summary>
 /// Screen of a DisplaysModule: <c>{ label, corners: 4 vec3 }</c> in the module space.
+/// A null label is replaced by <c>display i</c> in SetGeometries.
 /// </summary>
 public class DisplayGeometry
 {
-	public string     label   { get; }
+	public string?    label   { get; }
 	public double[][] corners { get; }
 
-	public DisplayGeometry ( string label, double[][] corners )
+	public DisplayGeometry ( string? label, double[][] corners )
 	{
 		this.label   = label;
 		this.corners = corners.Select( corner => ( double[] ) corner.Clone( ) ).ToArray( );
@@ -103,9 +104,9 @@ public class DisplaysModule : ObjectModule
 	}
 
 	/// <summary>Replaces every geometry. A null label defaults to <c>display i</c>.</summary>
-	/// <param name="geometries">( label?, corners ) pairs</param>
+	/// <param name="geometries">geometries, null labels become <c>display i</c></param>
 	/// <param name="sync">send the command to the other peers</param>
-	public void SetGeometries ( IEnumerable<(string? label, double[][] corners)> geometries, bool sync = false )
+	public void SetGeometries ( IEnumerable<DisplayGeometry> geometries, bool sync = false )
 	{
 		_geometries = geometries
 			.Select( ( g, i ) => new DisplayGeometry( g.label ?? $"display {i}", g.corners ) )
@@ -296,9 +297,9 @@ public class DisplaysModule : ObjectModule
 			ComputeMatrices( true );
 	}
 
-	private static List<(string? label, double[][] corners)> ReadGeometries ( IPayload data )
+	private static List<DisplayGeometry> ReadGeometries ( IPayload data )
 	{
-		var geometries = new List<(string? label, double[][] corners)>( );
+		var geometries = new List<DisplayGeometry>( );
 		if ( !data.HasProperty( "geometries" ) || data.IsNull( "geometries" ) )
 			return geometries;
 
@@ -308,7 +309,7 @@ public class DisplaysModule : ObjectModule
 				continue;
 			string? label = geometry.HasProperty( "label" ) && !geometry.IsNull( "label" ) ? geometry.GetString( "label" ) : null;
 			double[][] corners = geometry.GetDoubleArrayArray( "corners" ) ?? Array.Empty<double[]>( );
-			geometries.Add( ( label, corners ) );
+			geometries.Add( new DisplayGeometry( label, corners ) );
 		}
 		return geometries;
 	}
