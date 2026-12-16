@@ -24,6 +24,8 @@ public class ModuleCore
 		public const string setState = "SET_STATE";
 		public const string setLabel = "SET_LABEL";
 		public const string setLock  = "SET_LOCK";
+		public const string addTag    = "ADD_TAG";
+		public const string removeTag = "REMOVE_TAG";
 	}
 
 	private readonly struct ChangeSubscription
@@ -41,6 +43,9 @@ public class ModuleCore
 	private readonly Guid _UUID;
 	private string _label;
 	private bool _lock;
+	/// tags in insertion order ( list ) with fast lookup ( set ); compared as a set
+	private readonly List<string> _tagsOrder = new ( );
+	private readonly HashSet<string> _tags = new ( );
 
 	protected Action<object>? _outputFn;
 	private ModulesRegistry? _registry;
@@ -71,6 +76,14 @@ public class ModuleCore
 			if ( data.HasProperty( "lock" ) && !data.IsNull( "lock" ) )
 				SetLock( data.GetBool( "lock" ) );
 		} );
+		SetOnCommand( Commands.addTag, data => AddTag( TagOf( data ) ) );
+		SetOnCommand( Commands.removeTag, data => RemoveTag( TagOf( data ) ) );
+	}
+
+	/// <summary>Reads <c>tag</c> from a command payload; missing data counts as <c>{}</c>.</summary>
+	private static object? TagOf ( IPayload? data )
+	{
+		return data != null && data.HasProperty( "tag" ) ? data.GetValue( "tag" ) : null;
 	}
 
 	public virtual void SetOutputFn ( Action<object>? outputFn )
@@ -231,13 +244,77 @@ public class ModuleCore
 			Output( Commands.setLock, new { @lock = Lock } );
 	}
 
+	/// <summary>Tags, a copy in insertion order. The order is not part of the contract: compare as a set.</summary>
+	public List<string> Tags => new ( _tagsOrder );
+
+	/// <param name="tag">tag</param>
+	/// <returns>true if the module has the tag</returns>
+	public bool HasTag ( string tag )
+	{
+		return _tags.Contains( tag );
+	}
+
+	/// <summary>
+	/// Adds a tag. No-op ( no OnChange, no output ) if the tag is already there.
+	/// A tag that is not a string is ignored with a warning.
+	/// </summary>
+	/// <param name="tag">tag</param>
+	/// <param name="sync">output ADD_TAG</param>
+	public void AddTag ( object? tag, bool sync = false )
+	{
+		if ( tag is not string t )
+		{
+			Console.Error.WriteLine( $"{Type} - {_UUID} - AddTag ignored, tag is not a string: {tag}" );
+			return;
+		}
+		if ( !_tags.Add( t ) )
+			return;
+
+		_tagsOrder.Add( t );
+
+		OnChange( Commands.addTag, new { tag = t } );
+
+		if ( sync )
+			Output( Commands.addTag, new { tag = t } );
+	}
+
+	/// <summary>
+	/// Removes a tag. No-op ( no OnChange, no output ) if the tag is missing.
+	/// A tag that is not a string is ignored with a warning.
+	/// </summary>
+	/// <param name="tag">tag</param>
+	/// <param name="sync">output REMOVE_TAG</param>
+	public void RemoveTag ( object? tag, bool sync = false )
+	{
+		if ( tag is not string t )
+		{
+			Console.Error.WriteLine( $"{Type} - {_UUID} - RemoveTag ignored, tag is not a string: {tag}" );
+			return;
+		}
+		if ( !_tags.Remove( t ) )
+			return;
+
+		_tagsOrder.Remove( t );
+
+		OnChange( Commands.removeTag, new { tag = t } );
+
+		if ( sync )
+			Output( Commands.removeTag, new { tag = t } );
+	}
+
 	public virtual Dictionary<string, object?> GetState ( )
 	{
-		return new Dictionary<string, object?>
+		var state = new Dictionary<string, object?>
 		{
 			{ "label", _label },
 			{ "lock", _lock }
 		};
+
+		/// only when not empty: states without tags stay as before
+		if ( _tagsOrder.Count > 0 )
+			state[ "tags" ] = Tags;
+
+		return state;
 	}
 
 	public virtual void SetState ( IPayload state )
@@ -247,6 +324,21 @@ public class ModuleCore
 
 		if ( state.HasProperty( "lock" ) && !state.IsNull( "lock" ) )
 			SetLock( state.GetBool( "lock" ) );
+
+		if ( state.HasProperty( "tags" ) )
+		{
+			/// an array replaces the tags, anything else clears them
+			var tags = new List<object?>( );
+			object? value = state.GetValue( "tags" );
+			if ( value is System.Collections.IEnumerable list && value is not string )
+				foreach ( object? tag in list )
+					tags.Add( tag );
+
+			foreach ( string tag in Tags.Where( t => !tags.Contains( t ) ) )
+				RemoveTag( tag );
+			foreach ( object? tag in tags )
+				AddTag( tag );
+		}
 	}
 
 	public object OutputState ( )
