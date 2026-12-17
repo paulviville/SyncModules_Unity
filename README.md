@@ -33,7 +33,7 @@ Same folders as the JS SyncModules. Types are registered automatically (`ModuleT
 | `audio/` | Audio, PositionalAudio |
 | `legacy/` | Camera, Line |
 
-32 types, as in JS SyncModules `0ecace7`. File, GLTF, Points, BezierCurve, BezierPatch, Primitive and Skeleton are JS legacy types, ported for wire compatibility.
+42 types, as in JS SyncModules `fb44c28`. SwitchModule is deprecated: use BooleanModule ( ToggleModule in menus ). File, GLTF, Points, BezierCurve, BezierPatch, Primitive and Skeleton are JS legacy types, ported for wire compatibility.
 
 Every module has tags: `AddTag( tag, sync )`, `RemoveTag( tag, sync )`, `HasTag( tag )`, `Tags`. Adding a present tag or removing a missing one does nothing. A tag that is not a string is ignored with a warning. `tags` is in the state only when not empty.
 

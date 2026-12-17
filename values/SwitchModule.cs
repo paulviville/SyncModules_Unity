@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Boolean value.
+/// Deprecated: use BooleanModule ( or ToggleModule in menus ). Kept for deployed clients.
 /// </summary>
 public class SwitchModule : ModuleCore
 {
