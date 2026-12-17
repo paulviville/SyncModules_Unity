@@ -27,7 +27,8 @@ Same folders as the JS SyncModules. Types are registered automatically (`ModuleT
 | Folder | Content |
 |---|---|
 | `Core/` | `ModuleCore`, `ModuleTypes`, `ModulesRegistry`, `IPayload`, `Clock` |
-| `values/` | File, Note, Ping, Scalar, Switch, TextLog, Text, Trigger, Vector3 |
+| `values/` | Boolean, Color, File, Note, Ping, Scalar, Switch, TextLog, Text, Trigger, Vector3 |
+| `menu/` | Menu, Button, ColorPicker, Label, Selector, Slider, TextInput, Toggle |
 | `objects/` | Avatar, BezierCurve, BezierPatch, Displays, GLTF, Image360, Image, Mesh, OCamera, OPrimitive, Object, Points, Primitive, Skeleton, Transform |
 | `lights/` | Light (abstract), AmbientLight, DirectionalLight, PointLight, SpotLight |
 | `audio/` | Audio, PositionalAudio |
